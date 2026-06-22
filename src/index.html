@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="แอปบันทึกรายรับรายจ่ายส่วนตัว ใช้งานง่าย สวย ฟรี">
+  <meta name="theme-color" content="#2563EB">
+  <title>Cash Book — รายรับรายจ่ายส่วนตัว</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ============================================
+       Header
+       ============================================ -->
+  <header class="header" id="header">
+    <div class="container">
+      <div class="header__brand">
+        <div class="header__icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        </div>
+        <div>
+          <div class="header__title">Cash Book</div>
+          <div class="header__subtitle">ระบบบัญชีรายรับ-รายจ่ายส่วนบุคคล</div>
+        </div>
+      </div>
+      <div class="header__actions">
+        <button class="btn-add" id="btnOpenModal" onclick="Modal.open()">
+          <span class="btn-add__icon">+</span>
+          <span class="btn-add__text">เพิ่มรายการ</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================
+       Main Content
+       ============================================ -->
+  <main class="main">
+    <div class="container">
+
+      <!-- Dashboard Cards -->
+      <section class="dashboard" id="dashboard">
+        <!-- Income Card -->
+        <div class="card card--income" id="cardIncome">
+          <div class="card__header">
+            <span class="card__label">รายรับทั้งหมด</span>
+            <div class="card__icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+            </div>
+          </div>
+          <div class="card__amount" id="totalIncome">฿0</div>
+          <div class="card__unit">บาท</div>
+        </div>
+
+        <!-- Expense Card -->
+        <div class="card card--expense" id="cardExpense">
+          <div class="card__header">
+            <span class="card__label">รายจ่ายทั้งหมด</span>
+            <div class="card__icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline><polyline points="17 18 23 18 23 12"></polyline></svg>
+            </div>
+          </div>
+          <div class="card__amount" id="totalExpense">฿0</div>
+          <div class="card__unit">บาท</div>
+        </div>
+
+        <!-- Balance Card -->
+        <div class="card card--balance" id="cardBalance">
+          <div class="card__header">
+            <span class="card__label">ดุลคงเหลือ</span>
+            <div class="card__icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"></path><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"></path><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"></path></svg>
+            </div>
+          </div>
+          <div class="card__amount" id="totalBalance">฿0</div>
+          <div class="card__unit">บาท</div>
+        </div>
+
+        <!-- Count Card -->
+        <div class="card card--count" id="cardCount">
+          <div class="card__header">
+            <span class="card__label">ธุรกรรมทั้งหมด</span>
+            <div class="card__icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+            </div>
+          </div>
+          <div class="card__amount" id="totalCount">0</div>
+          <div class="card__unit">รายการ</div>
+        </div>
+      </section>
+
+      <!-- Filters -->
+      <section class="filters" id="filters">
+        <div class="filter-group">
+          <label for="filterMonth">เดือน</label>
+          <select id="filterMonth">
+            <option value="">ทุกเดือน</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filterYear">ปี</label>
+          <select id="filterYear">
+            <option value="">ทุกปี</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filterType">ประเภท</label>
+          <select id="filterType">
+            <option value="">ทั้งหมด</option>
+            <option value="Income">รายรับ</option>
+            <option value="Expense">รายจ่าย</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filterCategory">หมวดหมู่</label>
+          <select id="filterCategory">
+            <option value="">ทุกหมวดหมู่</option>
+          </select>
+        </div>
+        <div class="filter-group filter-group--search">
+          <label for="filterSearch">ค้นหา</label>
+          <input type="text" id="filterSearch" placeholder="ค้นหารายการ...">
+        </div>
+      </section>
+
+      <!-- Charts -->
+      <section class="charts" id="chartsSection">
+        <!-- Pie Chart — Expense by Category -->
+        <div class="chart-card">
+          <div class="chart-card__title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; color: var(--primary);"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a10 10 0 0 1 10 10H12V2z"></path></svg>
+            สัดส่วนรายจ่ายตามหมวดหมู่
+          </div>
+          <div class="chart-wrapper" id="pieChartWrapper">
+            <canvas id="pieChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Bar Chart — Monthly Income vs Expense -->
+        <div class="chart-card">
+          <div class="chart-card__title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; color: var(--primary);"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+            เปรียบเทียบรายรับ-รายจ่ายรายเดือน
+          </div>
+          <div class="chart-wrapper" id="barChartWrapper">
+            <canvas id="barChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Transaction Tables (Income / Expense Grid) -->
+      <div class="transaction-grid" id="transactionGrid">
+        <!-- Income Table Section -->
+        <section class="table-section table-section--income" id="incomeTableSection">
+          <div class="table-section__header">
+            <div class="table-section__title text-income">
+              รายรับ
+            </div>
+            <span class="table-section__count" id="incomeTableCount">0 รายการ</span>
+          </div>
+          <div class="table-responsive">
+            <table class="table" id="incomeTable">
+              <thead>
+                <tr>
+                  <th>วันที่</th>
+                  <th>หมวดหมู่</th>
+                  <th class="col-desc">รายละเอียด</th>
+                  <th>จำนวนเงิน</th>
+                  <th>จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="incomeTableBody">
+                <!-- Rows will be rendered by JavaScript -->
+              </tbody>
+            </table>
+          </div>
+          <!-- Empty State -->
+          <div class="empty-state" id="incomeEmptyState" style="display: none;">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 12px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            <div class="empty-state__title">ไม่มีรายการรายรับ</div>
+            <div class="empty-state__desc">กดปุ่ม "+ เพิ่มรายการ" และเลือกหมวดหมู่รายรับเพื่อเริ่มบันทึก</div>
+          </div>
+          <!-- Loading Skeleton -->
+          <div id="incomeTableSkeleton" style="display: none; padding: 24px;">
+            <div class="skeleton skeleton-row"></div>
+            <div class="skeleton skeleton-row"></div>
+            <div class="skeleton skeleton-row"></div>
+          </div>
+        </section>
+
+        <!-- Expense Table Section -->
+        <section class="table-section table-section--expense" id="expenseTableSection">
+          <div class="table-section__header">
+            <div class="table-section__title text-expense">
+              รายจ่าย
+            </div>
+            <span class="table-section__count" id="expenseTableCount">0 รายการ</span>
+          </div>
+          <div class="table-responsive">
+            <table class="table" id="expenseTable">
+              <thead>
+                <tr>
+                  <th>วันที่</th>
+                  <th>หมวดหมู่</th>
+                  <th class="col-desc">รายละเอียด</th>
+                  <th>จำนวนเงิน</th>
+                  <th>จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="expenseTableBody">
+                <!-- Rows will be rendered by JavaScript -->
+              </tbody>
+            </table>
+          </div>
+          <!-- Empty State -->
+          <div class="empty-state" id="expenseEmptyState" style="display: none;">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 12px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            <div class="empty-state__title">ไม่มีรายการรายจ่าย</div>
+            <div class="empty-state__desc">กดปุ่ม "+ เพิ่มรายการ" และเลือกหมวดหมู่รายจ่ายเพื่อเริ่มบันทึก</div>
+          </div>
+          <!-- Loading Skeleton -->
+          <div id="expenseTableSkeleton" style="display: none; padding: 24px;">
+            <div class="skeleton skeleton-row"></div>
+            <div class="skeleton skeleton-row"></div>
+            <div class="skeleton skeleton-row"></div>
+          </div>
+        </section>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ============================================
+       Footer
+       ============================================ -->
+  <footer class="footer">
+    <div class="container">
+      <p>Cash Book © 2025 — สร้างด้วย ❤️ | ข้อมูลถูกจัดเก็บใน <a href="https://docs.google.com/spreadsheets" target="_blank" rel="noopener">Google Sheets</a></p>
+    </div>
+  </footer>
+
+  <!-- ============================================
+       Modal — Add / Edit Transaction
+       ============================================ -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="transactionModal">
+      <div class="modal__header">
+        <h2 class="modal__title" id="modalTitle">เพิ่มรายการ</h2>
+        <button class="modal__close" id="btnCloseModal" onclick="Modal.close()">✕</button>
+      </div>
+      <div class="modal__body">
+        <form id="transactionForm" onsubmit="return false;">
+          <!-- Hidden ID for editing -->
+          <input type="hidden" id="formId">
+
+          <!-- Category (ระบบจะคำนวณประเภทรายรับ/รายจ่ายอัตโนมัติ) -->
+          <div class="form-group">
+            <label for="formCategory">หมวดหมู่ <span class="required">*</span></label>
+            <select class="form-control" id="formCategory" required>
+              <option value="">— เลือกหมวดหมู่ —</option>
+            </select>
+            <div class="form-hint" id="categoryHint"></div>
+            <div class="form-error" id="errorCategory">กรุณาเลือกหมวดหมู่</div>
+          </div>
+
+          <!-- Date -->
+          <div class="form-group">
+            <label for="formDate">วันที่ <span class="required">*</span></label>
+            <input type="date" class="form-control" id="formDate" required>
+            <div class="form-error" id="errorDate">กรุณาเลือกวันที่</div>
+          </div>
+
+          <!-- Description -->
+          <div class="form-group">
+            <label for="formDescription">รายละเอียด</label>
+            <input type="text" class="form-control" id="formDescription" placeholder="เช่น ข้าวกลางวัน, เงินเดือน ม.ค." maxlength="200">
+          </div>
+
+          <!-- Amount -->
+          <div class="form-group">
+            <label for="formAmount">จำนวนเงิน (บาท) <span class="required">*</span></label>
+            <input type="number" class="form-control" id="formAmount" placeholder="0.00" min="0.01" step="0.01" required>
+            <div class="form-error" id="errorAmount">กรุณากรอกจำนวนเงิน</div>
+          </div>
+
+          <!-- Actions -->
+          <div class="form-actions">
+            <button type="button" class="btn btn--secondary" onclick="Modal.close()">ยกเลิก</button>
+            <button type="submit" class="btn btn--primary" id="btnSubmit" onclick="Form.submit()">บันทึกข้อมูล</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================
+       Confirm Dialog
+       ============================================ -->
+  <div class="confirm-overlay" id="confirmOverlay">
+    <div class="confirm-dialog">
+      <div class="confirm-dialog__icon">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#F43F5E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin: 0 auto 12px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+      </div>
+      <div class="confirm-dialog__title">ยืนยันการลบ</div>
+      <div class="confirm-dialog__message" id="confirmMessage">คุณต้องการลบรายการนี้หรือไม่? การกระทำนี้ไม่สามารถย้อนกลับได้</div>
+      <div class="confirm-dialog__actions">
+        <button class="btn btn--secondary" id="btnConfirmCancel" onclick="ConfirmDialog.close()">ยกเลิก</button>
+        <button class="btn btn--danger" id="btnConfirmDelete">ลบรายการ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================
+       Toast Container
+       ============================================ -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ============================================
+       Loading Overlay
+       ============================================ -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+
+</body>
+</html>
